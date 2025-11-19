@@ -64,7 +64,7 @@ public class Envestida : MonoBehaviour
         if (spriteRenderer == null)
             Debug.LogWarning("No se encontró SpriteRenderer en " + gameObject.name);
 
-        // 🆕 Configurar AudioSource si no está asignado
+        // Configurar AudioSource si no está asignado
         if (audioSource == null)
         {
             audioSource = gameObject.GetComponent<AudioSource>();
@@ -80,7 +80,6 @@ public class Envestida : MonoBehaviour
 
         playerLayer = LayerMask.NameToLayer(playerLayerName);
         enemyLayerInt = LayerMask.NameToLayer(enemyLayerName);
-
     }
 
     void Update()
@@ -164,7 +163,6 @@ public class Envestida : MonoBehaviour
         spriteRenderer.flipX = direccion < 0;
     }
 
-    // 🆕 MÉTODOS DE SONIDO
     void ReproducirSonidoEmbestida()
     {
         if (audioSource != null && sonidoEmbestida != null)
@@ -172,7 +170,6 @@ public class Envestida : MonoBehaviour
             audioSource.PlayOneShot(sonidoEmbestida, volumenEmbestida);
         }
     }
-
 
     void DetectarYDañarEnemigos()
     {
@@ -195,6 +192,7 @@ public class Envestida : MonoBehaviour
                 );
                 enemyRb.linearVelocity = empuje;
 
+                // ✅ CORREGIDO: Usar IDesactivarMovimiento primero
                 IDesactivarMovimiento mover = hit.GetComponent<IDesactivarMovimiento>();
                 if (mover != null)
                 {
@@ -202,10 +200,11 @@ public class Envestida : MonoBehaviour
                 }
                 else
                 {
-                    EnemyMove em = hit.GetComponent<EnemyMove>();
-                    if (em != null)
+                    // ✅ Si no tiene la interfaz, intentar con AlienController directamente
+                    AlienController alienController = hit.GetComponent<AlienController>();
+                    if (alienController != null)
                     {
-                        em.DesactivarMovimiento(stunDuration);
+                        alienController.DesactivarMovimiento(stunDuration);
                     }
                 }
             }

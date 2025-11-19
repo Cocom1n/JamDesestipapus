@@ -5,7 +5,7 @@ public class LazoProjectile : MonoBehaviour
     [Header("Configuración")]
     [SerializeField] private float velocidadAtraccion = 8f;
     [SerializeField] private float distanciaCaptura = 0.5f;
-    [SerializeField] private float tiempoVidaMaximo = 3f; // 🆕 Tiempo antes de autodestruirse
+    [SerializeField] private float tiempoVidaMaximo = 3f;
 
     [Header("Visual")]
     [SerializeField] private LineRenderer cuerda;
@@ -16,14 +16,14 @@ public class LazoProjectile : MonoBehaviour
     private float velocidad;
     private float rangoMaximo;
     private Transform jugador;
-    private DisparoLazo disparoLazoRef; // 🆕 Referencia al script que lo creó
+    private DisparoLazo disparoLazoRef;
     private Rigidbody2D rb;
 
     private GameObject ovejaCapturada;
     private bool haCapturado = false;
     private Vector3 puntoInicial;
     private float distanciaRecorrida = 0f;
-    private float tiempoVida = 0f; // 🆕 Contador de tiempo
+    private float tiempoVida = 0f;
 
     void Awake()
     {
@@ -60,10 +60,9 @@ public class LazoProjectile : MonoBehaviour
 
     void Update()
     {
-        // 🆕 Incrementar tiempo de vida
         tiempoVida += Time.deltaTime;
 
-        // 🆕 Autodestruirse después del tiempo máximo
+        // Autodestruirse después del tiempo máximo
         if (tiempoVida >= tiempoVidaMaximo)
         {
             Debug.Log("⏱️ Lazo expiró por tiempo");
@@ -98,7 +97,6 @@ public class LazoProjectile : MonoBehaviour
         }
         else if (haCapturado && ovejaCapturada == null)
         {
-            // 🆕 Si la oveja fue destruida mientras era capturada
             Debug.Log("⚠️ La oveja capturada fue destruida");
             Destruir();
         }
@@ -128,11 +126,12 @@ public class LazoProjectile : MonoBehaviour
         // Detener el movimiento del lazo
         rb.linearVelocity = Vector2.zero;
 
-        // 🆕 Desactivar el movimiento de la oveja si tiene script
-        EnemyMove enemyMove = oveja.GetComponent<EnemyMove>();
-        if (enemyMove != null)
+        // ✅ CORREGIDO: Desactivar movimiento usando AlienController
+        AlienController alienController = oveja.GetComponent<AlienController>();
+        if (alienController != null)
         {
-            enemyMove.enabled = false;
+            // Desactivar por un tiempo muy largo (mientras esté capturado)
+            alienController.DesactivarMovimiento(999f);
         }
 
         Debug.Log($"🐑 ¡Capturaste a {oveja.name}!");
@@ -176,11 +175,11 @@ public class LazoProjectile : MonoBehaviour
             ovejaRb.linearVelocity = Vector2.zero;
         }
 
-        // 🆕 Reactivar el movimiento de la oveja
-        EnemyMove enemyMove = ovejaCapturada.GetComponent<EnemyMove>();
-        if (enemyMove != null)
+        // ✅ CORREGIDO: Reactivar movimiento usando AlienController
+        AlienController alienController = ovejaCapturada.GetComponent<AlienController>();
+        if (alienController != null)
         {
-            enemyMove.enabled = true;
+            alienController.ReactivarMovimiento();
         }
 
         Debug.Log($"🐑 Soltaste a {ovejaCapturada.name}");
@@ -204,7 +203,7 @@ public class LazoProjectile : MonoBehaviour
             SoltarOveja();
         }
 
-        // 🆕 Notificar al DisparoLazo que este lazo fue destruido
+        // Notificar al DisparoLazo que este lazo fue destruido
         if (disparoLazoRef != null)
         {
             disparoLazoRef.OnLazoDestruido();
@@ -215,7 +214,7 @@ public class LazoProjectile : MonoBehaviour
 
     void OnDestroy()
     {
-        // 🆕 Por si el objeto se destruye de otra forma (ej: cambio de escena)
+        // Por si el objeto se destruye de otra forma (ej: cambio de escena)
         if (disparoLazoRef != null && ovejaCapturada != null)
         {
             SoltarOveja();
