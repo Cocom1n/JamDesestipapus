@@ -137,7 +137,7 @@ MonoBehaviour:
   spriteRenderer: {fileID: 3244192639480349356}
   velocidadMovimiento: 2
   centroMapa: 0
-  rangoAtaque: 1.25
+  rangoAtaque: 1.5
   danioAlien: 5
   tiempoEntreAtaques: 1
   duracionAnimacionAtaque: 0.5

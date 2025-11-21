@@ -28,6 +28,10 @@ public class PlayerJump : MonoBehaviour
         }
         
     }
+    public bool IsGrounded()
+    {
+        return isGrounded;
+    }
 
     public void Jump()
     {

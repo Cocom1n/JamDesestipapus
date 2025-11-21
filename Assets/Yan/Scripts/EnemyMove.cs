@@ -1,8 +1,8 @@
 ﻿using UnityEngine;
 using System.Collections.Generic;
 
-// ==================== ENUMERADOR DE ESTADOS ====================
 
+// ==================== ENUMERADOR DE ESTADOS ====================
 public enum EstadoAlien
 {
     Patrullando,    // Moviéndose hacia el objetivo
@@ -27,7 +27,7 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
     [Header("Configuración Ataque")]
     [SerializeField] private float rangoAtaque = 1.5f;
     [SerializeField] private float danioAlien = 15f;
-    [SerializeField] private float tiempoEntreAtaques = 2f;
+    [SerializeField] private float tiempoEntreAtaques = 2f; // 🔧 Aumentado de 1.5 a 2
     [SerializeField] private float duracionAnimacionAtaque = 0.5f;
 
     [Header("Detección Continua")]
@@ -43,15 +43,15 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
     // Variables de ataque
     private CircleCollider2D rangoDeteccion;
     private IDaniable objetivoActual;
-    private GameObject objetivoGameObject;
+    private GameObject objetivoGameObject; // 🆕 Guardar el GameObject también
     private float tiempoUltimoAtaque;
     private float tiempoEsperaActual;
-    private float tiempoUltimaDeteccion;
+    private float tiempoUltimaDeteccion; // 🆕 Para re-detectar objetivos
 
     // Variables de aturdimiento
     private float tiempoAturdimiento;
 
-    // Lista de todos los objetivos en rango
+    // 🆕 Lista de todos los objetivos en rango
     private List<GameObject> objetivosEnRango = new List<GameObject>();
 
     void Start()
@@ -62,11 +62,7 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
         if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
 
         // Configurar rango de detección
-        rangoDeteccion = gameObject.GetComponent<CircleCollider2D>();
-        if (rangoDeteccion == null)
-        {
-            rangoDeteccion = gameObject.AddComponent<CircleCollider2D>();
-        }
+        rangoDeteccion = gameObject.AddComponent<CircleCollider2D>();
         rangoDeteccion.isTrigger = true;
         rangoDeteccion.radius = rangoAtaque;
 
@@ -78,8 +74,8 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
 
     void Update()
     {
-        // Re-detectar objetivos periódicamente solo si no hay objetivo
-        if (objetivoActual == null && Time.time >= tiempoUltimaDeteccion + tiempoRedeteccion)
+        // 🆕 Re-detectar objetivos periódicamente
+        if (Time.time >= tiempoUltimaDeteccion + tiempoRedeteccion)
         {
             BuscarObjetivoCercano();
             tiempoUltimaDeteccion = Time.time;
@@ -119,6 +115,7 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
 
     void CambiarEstado(EstadoAlien nuevoEstado)
     {
+
         // Cambiar estado
         estadoActual = nuevoEstado;
 
@@ -148,7 +145,7 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
 
     void Estado_Patrullando()
     {
-        // Verificar constantemente si hay objetivo válido
+        // 🆕 Verificar constantemente si hay objetivo válido
         if (objetivoActual != null && objetivoGameObject != null)
         {
             CambiarEstado(EstadoAlien.Atacando);
@@ -157,11 +154,10 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
 
     void Estado_Atacando()
     {
-        // Verificar si el objetivo sigue siendo válido
-        if (!ObjetivoEsValido())
+        // 🆕 Verificar si el objetivo sigue siendo válido
+        if (objetivoActual == null || objetivoGameObject == null)
         {
             // Intentar encontrar otro objetivo antes de volver a patrullar
-            LiberarObjetivo();
             BuscarObjetivoCercano();
 
             if (objetivoActual == null)
@@ -171,12 +167,8 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
             return;
         }
 
-        // Verificar si el objetivo sigue en rango (usando distancia 2D)
-        float distancia = Vector2.Distance(
-            new Vector2(transform.position.x, transform.position.y),
-            new Vector2(objetivoGameObject.transform.position.x, objetivoGameObject.transform.position.y)
-        );
-
+        // 🆕 Verificar si el objetivo sigue en rango
+        float distancia = Vector3.Distance(transform.position, objetivoGameObject.transform.position);
         if (distancia > rangoAtaque + 0.5f) // Un poco de margen
         {
             Debug.Log($"👽 Objetivo fuera de rango: {distancia:F2}");
@@ -196,17 +188,16 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
     {
         tiempoEsperaActual += Time.deltaTime;
 
-        // Verificar que el objetivo siga válido mientras espera
-        if (!ObjetivoEsValido())
+        // 🆕 Verificar que el objetivo siga válido mientras espera
+        if (objetivoActual == null || objetivoGameObject == null)
         {
-            LiberarObjetivo();
             BuscarObjetivoCercano();
         }
 
         // Después de esperar, volver a atacar o patrullar
         if (tiempoEsperaActual >= duracionAnimacionAtaque)
         {
-            if (ObjetivoEsValido())
+            if (objetivoActual != null && objetivoGameObject != null)
             {
                 CambiarEstado(EstadoAlien.Atacando);
             }
@@ -223,31 +214,9 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
 
         if (tiempoAturdimiento <= 0)
         {
-            // Validar objetivo antes de volver al estado anterior
-            if (estadoAnterior == EstadoAlien.Atacando && !ObjetivoEsValido())
-            {
-                LiberarObjetivo();
-                BuscarObjetivoCercano();
-                CambiarEstado(EstadoAlien.Patrullando);
-                return;
-            }
-
             // Volver al estado anterior
             CambiarEstado(estadoAnterior);
         }
-    }
-
-    // ==================== VALIDACIÓN ====================
-
-    bool ObjetivoEsValido()
-    {
-        if (objetivoActual == null || objetivoGameObject == null)
-            return false;
-
-        if (!objetivoGameObject.activeInHierarchy)
-            return false;
-
-        return true;
     }
 
     // ==================== MOVIMIENTO ====================
@@ -259,9 +228,14 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
         {
             rb.linearVelocity = new Vector2(velocidadMovimiento * direccion, rb.linearVelocity.y);
         }
+        else if (estadoActual == EstadoAlien.Aturdido)
+        {
+            // 🆕 NO frenar cuando está aturdido - dejar que la física maneje el empuje
+            // La velocidad que tiene (del empuje) se mantiene
+        }
         else
         {
-            // Frenar en todos los demás estados
+            // Frenar solo en Atacando e Idle
             rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
         }
     }
@@ -294,7 +268,7 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
 
     void RealizarAtaque()
     {
-        if (!ObjetivoEsValido())
+        if (objetivoActual == null || objetivoGameObject == null)
         {
             BuscarObjetivoCercano();
             if (objetivoActual == null)
@@ -322,11 +296,11 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
 
     // ==================== DETECCIÓN ====================
 
-    // ✅ FIXED: Buscar el objetivo más cercano usando distancia 2D
+    // 🆕 Buscar el objetivo más cercano en la lista
     void BuscarObjetivoCercano()
     {
-        // Limpiar objetivos destruidos o inactivos
-        objetivosEnRango.RemoveAll(obj => obj == null || !obj.activeInHierarchy);
+        // Limpiar objetivos destruidos
+        objetivosEnRango.RemoveAll(obj => obj == null);
 
         if (objetivosEnRango.Count == 0)
         {
@@ -342,24 +316,16 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
         {
             if (obj == null) continue;
 
-            // ✅ USAR DISTANCIA 2D (ignora el eje Z)
-            float distancia = Vector2.Distance(
-                new Vector2(transform.position.x, transform.position.y),
-                new Vector2(obj.transform.position.x, obj.transform.position.y)
-            );
+            float distancia = Vector3.Distance(transform.position, obj.transform.position);
 
-            // ✅ Si está en la lista del trigger, ya está en rango
-            // Solo buscamos el más cercano
+            // Aquí ya sabemos que está dentro del rango del collider
             if (distancia < distanciaMasCercana)
             {
-                IDaniable daniable = ObtenerObjetivoDaniable(obj.GetComponent<Collider2D>());
-                if (daniable != null)
-                {
-                    mejorObjetivo = obj;
-                    distanciaMasCercana = distancia;
-                }
+                mejorObjetivo = obj;
+                distanciaMasCercana = distancia;
             }
         }
+
 
         if (mejorObjetivo != null)
         {
@@ -389,7 +355,7 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        // Agregar a la lista de objetivos en rango
+        // 🆕 Agregar a la lista de objetivos en rango
         if (!objetivosEnRango.Contains(collision.gameObject))
         {
             IDaniable daniable = ObtenerObjetivoDaniable(collision);
@@ -398,7 +364,7 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
                 objetivosEnRango.Add(collision.gameObject);
                 Debug.Log($"👽 Objetivo entró en rango: {collision.gameObject.name} (Total: {objetivosEnRango.Count})");
 
-                // Si no tiene objetivo actual, buscar el mejor
+                // Si no tiene objetivo actual, tomar este
                 if (objetivoActual == null)
                 {
                     BuscarObjetivoCercano();
@@ -409,7 +375,7 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
 
     private void OnTriggerExit2D(Collider2D collision)
     {
-        // Remover de la lista
+        // 🆕 Remover de la lista
         if (objetivosEnRango.Contains(collision.gameObject))
         {
             objetivosEnRango.Remove(collision.gameObject);
@@ -420,12 +386,6 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
             {
                 LiberarObjetivo();
                 BuscarObjetivoCercano();
-
-                // Si no hay más objetivos, volver a patrullar
-                if (objetivoActual == null)
-                {
-                    CambiarEstado(EstadoAlien.Patrullando);
-                }
             }
         }
     }
@@ -490,17 +450,9 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
 
             // Dibujar esfera en el objetivo
             Gizmos.DrawWireSphere(objetivoGameObject.transform.position, 0.3f);
-
-            // Mostrar distancia 2D
-            float dist = Vector2.Distance(
-                new Vector2(transform.position.x, transform.position.y),
-                new Vector2(objetivoGameObject.transform.position.x, objetivoGameObject.transform.position.y)
-            );
-            Gizmos.color = dist <= rangoAtaque ? Color.green : Color.yellow;
-            Gizmos.DrawWireSphere(objetivoGameObject.transform.position, 0.5f);
         }
 
-        // Todos los objetivos en rango
+        // 🆕 Todos los objetivos en rango
         if (Application.isPlaying)
         {
             Gizmos.color = Color.cyan;
@@ -509,19 +461,6 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
                 if (obj != null && obj != objetivoGameObject)
                 {
                     Gizmos.DrawLine(transform.position, obj.transform.position);
-
-                    // Mostrar distancia 2D para debug
-                    float dist = Vector2.Distance(
-                        new Vector2(transform.position.x, transform.position.y),
-                        new Vector2(obj.transform.position.x, obj.transform.position.y)
-                    );
-
-                    // Si está muy lejos del rango, dibujarlo en rojo (para debug)
-                    if (dist > rangoAtaque + 0.5f)
-                    {
-                        Gizmos.color = new Color(1f, 0f, 1f, 0.5f); // Magenta = problema
-                        Gizmos.DrawWireSphere(obj.transform.position, 0.2f);
-                    }
                 }
             }
         }
@@ -537,26 +476,15 @@ public class AlienController : MonoBehaviour, IDesactivarMovimiento
         if (Application.isPlaying)
         {
             Vector3 screenPos = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 2);
-            string info = $"<b>{estadoActual}</b>";
-
+            string info = $"{estadoActual}";
             if (objetivoGameObject != null)
             {
-                float dist = Vector2.Distance(
-                    new Vector2(transform.position.x, transform.position.y),
-                    new Vector2(objetivoGameObject.transform.position.x, objetivoGameObject.transform.position.y)
-                );
-                info += $"\n→ {objetivoGameObject.name}\n  ({dist:F1}m)";
+                float dist = Vector3.Distance(transform.position, objetivoGameObject.transform.position);
+                info += $"\nObj: {objetivoGameObject.name} ({dist:F1}m)";
             }
-
             info += $"\nEn rango: {objetivosEnRango.Count}";
 
-            // Estilo
-            GUIStyle style = new GUIStyle(GUI.skin.label);
-            style.fontSize = 11;
-            style.normal.textColor = Color.white;
-            style.alignment = TextAnchor.MiddleCenter;
-
-            GUI.Label(new Rect(screenPos.x - 70, Screen.height - screenPos.y, 140, 70), info, style);
+            GUI.Label(new Rect(screenPos.x - 60, Screen.height - screenPos.y, 120, 60), info);
         }
     }
 }

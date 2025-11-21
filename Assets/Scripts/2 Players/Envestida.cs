@@ -15,6 +15,7 @@ public class Envestida : MonoBehaviour
     [SerializeField] private float fuerzaEmpujeHorizontal = 15f;
     [SerializeField] private float fuerzaEmpujeVertical = 2f;
     [SerializeField] private float stunDuration = 0.25f;
+    [SerializeField] private float variacionEmpuje = 0.3f;  // 0 = nada, 0.3 = ±30%
 
     [Header("Empuje a Aliados (Player/Oveja)")]
     [SerializeField] private LayerMask aliadosLayer;
@@ -186,14 +187,17 @@ public class Envestida : MonoBehaviour
             Rigidbody2D enemyRb = hit.GetComponent<Rigidbody2D>();
             if (enemyRb != null)
             {
+                float randomMult = 1f + Random.Range(-variacionEmpuje, variacionEmpuje);
+
                 Vector2 empuje = new Vector2(
-                    direccionEmbestida * fuerzaEmpujeHorizontal,
-                    fuerzaEmpujeVertical
+                    direccionEmbestida * fuerzaEmpujeHorizontal * randomMult,
+                    fuerzaEmpujeVertical * randomMult
                 );
                 enemyRb.linearVelocity = empuje;
 
                 // ✅ CORREGIDO: Usar IDesactivarMovimiento primero
-                IDesactivarMovimiento mover = hit.GetComponent<IDesactivarMovimiento>();
+                IDesactivarMovimiento mover = hit.GetComponentInParent<IDesactivarMovimiento>();
+
                 if (mover != null)
                 {
                     mover.DesactivarMovimiento(stunDuration);
