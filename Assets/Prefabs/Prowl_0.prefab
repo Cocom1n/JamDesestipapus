@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 392334672602454}
   - component: {fileID: 1305556137110344213}
   - component: {fileID: 3560058551006637196}
+  - component: {fileID: 457598560854457674}
   - component: {fileID: 39074143080230919}
   - component: {fileID: 935705370028825769}
   - component: {fileID: 6511487528858526092}
@@ -149,9 +150,26 @@ MonoBehaviour:
   speed: 10
   acceleration: 40
   deceleration: 40
-  animator: {fileID: 0}
-  spriteRenderer: {fileID: 0}
+  animator: {fileID: 5059176413957019815}
+  spriteRenderer: {fileID: 621476610490087048}
   umbralMovimiento: 0.1
+--- !u!114 &457598560854457674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2627428186802955509}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f36e13a099f7e94fb00e771a8df45ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  glideInput: Vertical
+  glideGravityScale: 4
+  maxFallSpeed: -1.5
+  playerJump: {fileID: 1305556137110344213}
+  animator: {fileID: 5059176413957019815}
 --- !u!114 &39074143080230919
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -170,16 +188,17 @@ MonoBehaviour:
   radioDeteccion: 0.6
   enemyLayer:
     serializedVersion: 2
-    m_Bits: 128
-  fuerzaEmpujeHorizontal: 25
-  fuerzaEmpujeVertical: 20
-  stunDuration: 0.5
+    m_Bits: 2176
+  fuerzaEmpujeHorizontal: 20
+  fuerzaEmpujeVertical: 30
+  stunDuration: 1
+  variacionEmpuje: 0.3
   aliadosLayer:
     serializedVersion: 2
-    m_Bits: 256
-  fuerzaEmpujeAliadosHorizontal: 10
-  fuerzaEmpujeAliadosVertical: 5
-  duracionInvencibilidad: 1.75
+    m_Bits: 1280
+  fuerzaEmpujeAliadosHorizontal: 8
+  fuerzaEmpujeAliadosVertical: 10
+  duracionInvencibilidad: 3
   playerLayerName: Player
   enemyLayerName: Enemy
   spriteRenderer: {fileID: 621476610490087048}

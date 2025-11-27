@@ -30,6 +30,7 @@ public class Jefe : MonoBehaviour, IDaniable, IMorir
 
     private AudioSource audioSource;
 
+    public event Action OnMorir;
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -167,8 +168,8 @@ public class Jefe : MonoBehaviour, IDaniable, IMorir
             animator.SetBool("corriendo", false);
             // Puedes agregar: animator.SetTrigger("muerte");
         }
-
-        enabled = false;
+        OnMorir?.Invoke();
+       enabled = false;
        Destroy(gameObject, 2f);
     }
 
