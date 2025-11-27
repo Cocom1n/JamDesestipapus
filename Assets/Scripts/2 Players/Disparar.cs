@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 
 public class Disparar : MonoBehaviour
 {
-    [Header("Config Bala")]
+    /*[Header("Config Bala")]
     [SerializeField] private GameObject bulletPrefab;
     [SerializeField] private Transform bulletSpawn;
     [SerializeField] private float bulletSpeed;
@@ -30,7 +30,7 @@ public class Disparar : MonoBehaviour
         Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
         rb.linearVelocity = direction * bulletSpeed;
        
-    }
+    }*/
 }
 /*
 private float getAngleMouse()

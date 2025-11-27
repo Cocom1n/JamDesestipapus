@@ -1,56 +1,49 @@
-﻿using UnityEngine;
+﻿using System;
+using System.Collections;
+using UnityEngine;
 
 public class Bala : MonoBehaviour
 {
     [Header("Configuración de Daño")]
     [SerializeField] private float danio = 2.5f;
-    [SerializeField] private bool destruirAlImpactar = true;
+    [SerializeField] bool destruirAlImpactar = true;
 
     [Header("Tiempo de Vida")]
-    [SerializeField] private float tiempoDeVida = 5f;
-
-    private void Start()
+    [SerializeField] private float tiempoDeVida = 0.5f;
+    private Coroutine rutinaDesactivada;
+    private void OnEnable()
     {
-        // Destruir la bala después de un tiempo para no saturar la escena
-        Destroy(gameObject, tiempoDeVida);
+        rutinaDesactivada = StartCoroutine(DesactivarLuegoDeTiempo());
+    }
+    private void OnDisable()
+    {
+        if (rutinaDesactivada != null)
+        {
+            StopCoroutine(rutinaDesactivada);
+        }
+    }
+    private IEnumerator DesactivarLuegoDeTiempo()
+    {
+        yield return new WaitForSeconds(tiempoDeVida);
+        gameObject.SetActive(false);
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        // Intentar obtener el componente IDaniable
         IDaniable objetoDaniable = collision.GetComponent<IDaniable>();
 
         if (objetoDaniable != null)
         {
             objetoDaniable.RecibirDanio(danio);
-            Debug.Log($"Daño aplicado a {collision.gameObject.name}");
-
             if (destruirAlImpactar)
             {
-                Destroy(gameObject);
+                gameObject.SetActive(false);
+                return;
             }
         }
         if (collision.CompareTag("Piso"))
         {
-            Destroy(gameObject);
+            gameObject.SetActive(false);
         }
     }
-
-    // Alternativa usando OnCollisionEnter2D si usas colliders normales
-    /*
-    private void OnCollisionEnter2D(Collision2D collision)
-    {
-        IDaniable objetoDaniable = collision.gameObject.GetComponent<IDaniable>();
-
-        if (objetoDaniable != null)
-        {
-            objetoDaniable.RecibirDanio(danio);
-            Debug.Log($"Daño aplicado a {collision.gameObject.name}");
-        }
-
-        if (destruirAlImpactar)
-        {
-            Destroy(gameObject);
-        }
-    }*/
 }

@@ -41,7 +41,13 @@ public class DisparoEscopeta : MonoBehaviour
         mousePos.z = 0f;
         Vector2 direction = (mousePos - bulletSpawn.position).normalized;
 
-        GameObject bullet = Instantiate(bulletPrefab, bulletSpawn.position, Quaternion.identity);
+        //GameObject bullet = Instantiate(bulletPrefab, bulletSpawn.position, Quaternion.identity);
+        GameObject bullet = ObjectPool.SharedInstance.GetPooledObject();
+        if (bullet != null)
+        {
+            bullet.transform.SetPositionAndRotation(bulletSpawn.transform.position, bulletSpawn.transform.rotation);
+            bullet.SetActive(true);
+        }
 
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         bullet.transform.rotation = Quaternion.Euler(0, 0, angle);
