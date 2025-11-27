@@ -9,16 +9,16 @@ public class DesbloquearHabilidades : MonoBehaviour
 
     private void Start()
     {
-        // Buscar scripts en la escena
+        // Buscar scripts
         disparoLazo = FindObjectOfType<DisparoLazo>();
         playerGlide = FindObjectOfType<PlayerGlide>();
 
-        // Suscribirse al evento de muerte del jefe
+        // Suscribirse a muerte del jefe
         if (jefe != null)
             jefe.OnMorir += ActivarHabilidades;
 
-        // Si ya estaba desbloqueado antes, activarlos
-        if (HabilidadesPersistente.Instance != null && HabilidadesPersistente.Instance.lazoDesactivado)
+        // Si ya estaba desbloqueado (por venir de otra escena)
+        if (HabilidadesPersistente.Instance != null && HabilidadesPersistente.Instance.lazoDesbloqueado)
         {
             ActivarHabilidades();
         }
@@ -40,8 +40,10 @@ public class DesbloquearHabilidades : MonoBehaviour
         if (disparoLazo != null) disparoLazo.enabled = true;
         if (playerGlide != null) playerGlide.enabled = true;
 
-        // Guardar estado desbloqueado
         if (HabilidadesPersistente.Instance != null)
-            HabilidadesPersistente.Instance.lazoDesactivado = true;
+        {
+            HabilidadesPersistente.Instance.lazoDesbloqueado = true;
+            HabilidadesPersistente.Instance.glideDesbloqueado = true;
+        }
     }
 }

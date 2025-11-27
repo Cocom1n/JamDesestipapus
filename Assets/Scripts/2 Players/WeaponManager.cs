@@ -84,7 +84,7 @@ public class WeaponManager : MonoBehaviour
         if (lazo != null)
             lazo.enabled = (armaActual == TipoArma.Lazo &&
                             HabilidadesPersistente.Instance != null &&
-                            HabilidadesPersistente.Instance.lazoDesactivado);
+                            HabilidadesPersistente.Instance.lazoDesbloqueado);
 
         if (buildingSystem != null)
             buildingSystem.enabled = (armaActual == TipoArma.Constructor);
@@ -95,7 +95,7 @@ public class WeaponManager : MonoBehaviour
         if (lazoVisual != null)
             lazoVisual.SetActive(armaActual == TipoArma.Lazo &&
                                   HabilidadesPersistente.Instance != null &&
-                                  HabilidadesPersistente.Instance.lazoDesactivado);
+                                  HabilidadesPersistente.Instance.lazoDesbloqueado);
         if (buildingVisual != null)
             buildingVisual.SetActive(armaActual == TipoArma.Constructor);
     }
