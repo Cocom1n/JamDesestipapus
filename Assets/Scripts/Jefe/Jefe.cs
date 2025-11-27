@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Jefe : MonoBehaviour, IDaniable, IMorir
 {
@@ -169,6 +170,7 @@ public class Jefe : MonoBehaviour, IDaniable, IMorir
             // Puedes agregar: animator.SetTrigger("muerte");
         }
         OnMorir?.Invoke();
+        SceneManager.LoadScene("TileSetPrueba");
        enabled = false;
        Destroy(gameObject, 2f);
     }

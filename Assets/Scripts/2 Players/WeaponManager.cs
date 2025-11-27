@@ -75,24 +75,29 @@ public class WeaponManager : MonoBehaviour
 
     void ActualizarArma()
     {
-        // Activar/desactivar scripts de armas
         if (escopeta != null)
             escopeta.enabled = (armaActual == TipoArma.Escopeta);
+
         if (lazo != null)
-            lazo.enabled = (armaActual == TipoArma.Lazo);
+            // Activar el lazo solo si el arma está equipada **y** está desbloqueado
+            escopeta.enabled = (armaActual == TipoArma.Escopeta);
+        if (lazo != null)
+            lazo.enabled = (armaActual == TipoArma.Lazo &&
+                            HabilidadesPersistente.Instance != null &&
+                            HabilidadesPersistente.Instance.lazoDesactivado);
+
         if (buildingSystem != null)
             buildingSystem.enabled = (armaActual == TipoArma.Constructor);
 
-        // Activar/desactivar visuales
+        // Visuales
         if (escopetaVisual != null)
             escopetaVisual.SetActive(armaActual == TipoArma.Escopeta);
         if (lazoVisual != null)
-            lazoVisual.SetActive(armaActual == TipoArma.Lazo);
+            lazoVisual.SetActive(armaActual == TipoArma.Lazo &&
+                                  HabilidadesPersistente.Instance != null &&
+                                  HabilidadesPersistente.Instance.lazoDesactivado);
         if (buildingVisual != null)
             buildingVisual.SetActive(armaActual == TipoArma.Constructor);
-
-        // Mostrar en consola qué arma está equipada
-        Debug.Log($"🔫 Arma actual: {armaActual}");
     }
 
     // 🆕 Conectar el SpriteRenderer del buildingVisual con el BuildingSystem
